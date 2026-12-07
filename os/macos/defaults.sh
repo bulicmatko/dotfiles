@@ -18,9 +18,7 @@ set -euo pipefail
 # Close System Settings so it does not clobber the values written below.
 osascript -e 'tell application "System Settings" to quit' &>/dev/null || true
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # General UI
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # Show all filename extensions everywhere
 defaults write NSGlobalDomain AppleShowAllExtensions -bool true
@@ -31,9 +29,7 @@ defaults write NSGlobalDomain AppleShowScrollBars -string "WhenScrolling"
 # Folder color Graphite. Needs a logout to reach every folder.
 defaults write NSGlobalDomain AppleIconAppearanceTintColor -string "Graphite"
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Keyboard & text input
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # Fast key repeat with a short initial delay
 defaults write NSGlobalDomain KeyRepeat -int 5
@@ -47,18 +43,14 @@ defaults write NSGlobalDomain NSAutomaticPeriodSubstitutionEnabled -bool false
 # Keyboard navigation: Tab moves focus between all controls
 defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Trackpad
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # Tap to click (built-in, bluetooth, and current host)
 defaults write com.apple.AppleMultitouchTrackpad Clicking -bool true
 defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool true
 defaults -currentHost write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Finder
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # Show hidden files
 defaults write com.apple.finder AppleShowAllFiles -bool true
@@ -81,7 +73,6 @@ defaults write com.apple.finder ShowHardDrivesOnDesktop -bool false
 # The sidebar keeps its stock favorites — Desktop, Documents, Downloads, and
 # Applications — which is what a Mac ships with, so there is nothing to set.
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Spotlight
 #
 # Spotlight as a launcher rather than a search engine: apps, the calculator,
@@ -91,7 +82,6 @@ defaults write com.apple.finder ShowHardDrivesOnDesktop -bool false
 # The order below is the order Spotlight lists the categories in, and the
 # whole array is written at once because that is how the preference is
 # stored — leaving one out drops it from the results entirely.
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 spotlight_items=()
 while IFS='|' read -r item_name item_enabled; do
@@ -127,9 +117,7 @@ defaults write com.apple.Spotlight orderedItems -array "${spotlight_items[@]}"
 defaults write com.apple.Spotlight PasteboardHistoryEnabled -bool true
 defaults write com.apple.Spotlight PasteboardHistoryTimeout -int 1800
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Screensaver
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # Start after 10 minutes idle, show the clock over it
 defaults -currentHost write com.apple.screensaver idleTime -int 600
@@ -209,14 +197,12 @@ else
   fi
 fi
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Lock screen
 #
 # Both settings here need an administrator, which the rest of this file does
 # not: each one is checked first and only asks for a password when the
 # machine does not already match, so a second run is silent. Without a
 # terminal to ask on they are reported and skipped rather than left hanging.
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # The password is required 5 seconds after the screen saver starts.
 screen_lock_delay="$(sysadminctl -screenLock status 2>&1 | sed -n 's/.*delay is \([0-9]*\) seconds.*/\1/p')"
@@ -240,9 +226,7 @@ if pmset -g custom | awk '/displaysleep/ { if ($2+0 != 0) found = 1 } END { exit
   fi
 fi
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Dock
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # Auto-hide the Dock, small fixed tiles, no magnification
 defaults write com.apple.dock autohide -bool true
@@ -256,7 +240,6 @@ defaults write com.apple.dock minimize-to-application -bool false
 # Hot corners disabled (bottom-right explicitly off)
 defaults write com.apple.dock wvous-br-corner -int 1
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Login items
 #
 # Apps that should already be running by the time the desktop appears. The
@@ -267,7 +250,6 @@ defaults write com.apple.dock wvous-br-corner -int 1
 #
 # An app that is not installed is skipped rather than added as a broken
 # entry.
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 while IFS='|' read -r login_name login_path; do
   [ -n "$login_name" ] || continue
@@ -291,9 +273,7 @@ Docker|/Applications/Docker.app
 Moom|/Applications/Moom.app
 EOF
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Apply
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 for app in Dock Finder SystemUIServer Spotlight; do
   killall "$app" &>/dev/null || true

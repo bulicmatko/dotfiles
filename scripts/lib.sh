@@ -5,9 +5,7 @@
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export DOTFILES_DIR
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Output and prompts
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 info() { printf '\033[34m[info]\033[0m %s\n' "$*"; }
 ok()   { printf '\033[32m[ ok ]\033[0m %s\n' "$*"; }
@@ -17,34 +15,45 @@ step() { printf '\n\033[1;35m== %s\033[0m\n' "$*"; }
 
 is_interactive() { [ -t 0 ] && [ -r /dev/tty ]; }
 
-# confirm <question> — yes unless answered n. Without a TTY: yes.
-confirm() {
-  local reply=""
-  is_interactive || return 0
-  read -e -r -p "? $1 [Y/n] " reply </dev/tty 2>/dev/tty || true
-  case "$reply" in n|N|no|No|NO) return 1 ;; *) return 0 ;; esac
-}
-
-# confirm_no <question> — no unless answered y. Without a TTY: no.
-confirm_no() {
-  local reply=""
-  is_interactive || return 1
-  read -e -r -p "? $1 [y/N] " reply </dev/tty 2>/dev/tty || true
-  case "$reply" in y|Y|yes|Yes|YES) return 0 ;; *) return 1 ;; esac
-}
-
-# ask <question> [default] — prints the answer; Enter (or no TTY) gives the default.
 ask() {
   local reply=""
   if is_interactive; then
-    read -e -r -p "? $1 ${2:+[$2] }" reply </dev/tty 2>/dev/tty || true
+    read -e -r -p "? $1 " reply </dev/tty 2>/dev/tty || true
   fi
-  printf '%s' "${reply:-${2:-}}"
+  printf '%s' "$reply"
 }
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+confirm() {
+  local default="$2" hint='[Y/n]'
+  [ "$default" = no ] && hint='[y/N]'
+  case "$(ask "$1 $hint")" in
+    y|Y|yes|Yes|YES) return 0 ;;
+    n|N|no|No|NO) return 1 ;;
+    *) [ "$default" = yes ] ;;
+  esac
+}
+
 # Platform
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# First line is the installed profile. Remaining lines are selected setup choices.
+profile_file="$HOME/.config/dotfiles/profile"
+choose() {
+  local group="$1" prompt="$2" default=yes
+  if [ -f "$profile_file" ] && [ "$(head -n 1 "$profile_file")" = "${selected[0]}" ] &&
+     ! grep -Fxq "$group" "$profile_file"; then
+    default=no
+  fi
+  confirm "$prompt" "$default" || return 1
+  selected+=("$group")
+}
+
+save_profile() {
+  local tmp
+  mkdir -p "$(dirname "$profile_file")"
+  tmp="$(mktemp "${profile_file}.XXXXXX")"
+  printf '%s\n' "$@" > "$tmp"
+  mv -f "$tmp" "$profile_file"
+}
 
 # detect_target — prints macos / linux / devcontainer / unsupported.
 detect_target() {
@@ -67,42 +76,54 @@ detect_sudo() {
   fi
 }
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Config links
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-vscode_user_dir() {
-  if [ "$(uname -s)" = "Darwin" ]; then
-    printf '%s' "$HOME/Library/Application Support/Code/User"
-  else
-    printf '%s' "$HOME/.config/Code/User"
+link_core() {
+  local ssh_config="$HOME/.ssh/config" ssh_local="$HOME/.ssh/config.local"
+  local move_ssh=false
+  if [ "$1" != devcontainer ]; then
+    mkdir -p "$HOME/.ssh"
+    chmod 700 "$HOME/.ssh"
+    if { [ -e "$ssh_config" ] || [ -L "$ssh_config" ]; } &&
+       [ "$(readlink "$ssh_config" || true)" != "$DOTFILES_DIR/ssh/config" ]; then
+      if [ -e "$ssh_local" ] || [ -L "$ssh_local" ]; then
+        fail "Reconcile $ssh_config and $ssh_local before linking SSH. Both files were preserved."
+      fi
+      move_ssh=true
+    fi
+  fi
+  preserve_git_config
+  if "$move_ssh"; then mv "$ssh_config" "$ssh_local"; fi
+
+  link_file "zsh/zshrc" "$HOME/.zshrc"
+  link_file "settings/starship/starship.toml" "$HOME/.config/starship.toml"
+  link_file "git/gitconfig" "$HOME/.gitconfig"
+  link_file "git/gitignore_global" "$HOME/.gitignore_global"
+  link_file "git/gitattributes" "$HOME/.gitattributes"
+  [ "$1" = "devcontainer" ] && return 0
+
+  link_file "ssh/config" "$ssh_config"
+  if [ ! -e "$ssh_local" ] && [ ! -L "$ssh_local" ]; then
+    printf '# Machine-specific SSH hosts — not tracked in dotfiles.\n' > "$ssh_local"
+    ok "created ~/.ssh/config.local"
   fi
 }
 
-# dotfiles_links <macos|linux|devcontainer> — every config file this repo
-# links, as "repo-path<TAB>target" lines. Devcontainers get shell, prompt and
-# git only; Warp is macOS-only.
-dotfiles_links() {
-  printf '%s\t%s\n' "zsh/zshrc" "$HOME/.zshrc"
-  printf '%s\t%s\n' "settings/starship/starship.toml" "$HOME/.config/starship.toml"
-  printf '%s\t%s\n' "git/gitconfig" "$HOME/.gitconfig"
-  printf '%s\t%s\n' "git/gitignore_global" "$HOME/.gitignore_global"
-  printf '%s\t%s\n' "git/gitattributes" "$HOME/.gitattributes"
-  [ "$1" = "devcontainer" ] && return 0
-
-  printf '%s\t%s\n' "ssh/config" "$HOME/.ssh/config"
-  printf '%s\t%s\n' "settings/zed/settings.json" "$HOME/.config/zed/settings.json"
-  printf '%s\t%s\n' "settings/zed/keymap.json" "$HOME/.config/zed/keymap.json"
-  printf '%s\t%s\n' "settings/vscode/settings.json" "$(vscode_user_dir)/settings.json"
-  printf '%s\t%s\n' "settings/vscode/keybindings.json" "$(vscode_user_dir)/keybindings.json"
-  printf '%s\t%s\n' "settings/claude/settings.json" "$HOME/.claude/settings.json"
-  printf '%s\t%s\n' "settings/claude/statusline.sh" "$HOME/.claude/statusline.sh"
+link_apps() {
+  local vscode="$HOME/.config/Code/User"
+  if [ "$1" = macos ]; then vscode="$HOME/Library/Application Support/Code/User"; fi
+  link_file "settings/zed/settings.json" "$HOME/.config/zed/settings.json"
+  link_file "settings/zed/keymap.json" "$HOME/.config/zed/keymap.json"
+  link_file "settings/vscode/settings.json" "$vscode/settings.json"
+  link_file "settings/vscode/keybindings.json" "$vscode/keybindings.json"
+  link_file "settings/claude/settings.json" "$HOME/.claude/settings.json"
+  link_file "settings/claude/statusline.sh" "$HOME/.claude/statusline.sh"
   # Only gh's config.yml — hosts.yml holds auth tokens.
-  printf '%s\t%s\n' "settings/gh/config.yml" "$HOME/.config/gh/config.yml"
+  link_file "settings/gh/config.yml" "$HOME/.config/gh/config.yml"
   [ "$1" = "macos" ] || return 0
 
-  printf '%s\t%s\n' "settings/warp/settings.toml" "$HOME/.warp/settings.toml"
-  printf '%s\t%s\n' "settings/warp/themes" "$HOME/.warp/themes"
+  link_file "settings/warp/settings.toml" "$HOME/.warp/settings.toml"
+  link_file "settings/warp/themes" "$HOME/.warp/themes"
 }
 
 # link_file <repo-path> <target> — symlink, replacing an old link and moving a
@@ -121,29 +142,7 @@ link_file() {
   ok "linked $dst"
 }
 
-# link_all <target> — link every config for the target, and create the
-# untracked ~/.ssh/config.local that ssh/config includes.
-link_all() {
-  local src dst
-  while IFS=$'\t' read -r src dst; do
-    link_file "$src" "$dst"
-  done <<EOF
-$(dotfiles_links "$1")
-EOF
-
-  if [ "$1" != "devcontainer" ]; then
-    chmod 700 "$HOME/.ssh"
-    if [ ! -f "$HOME/.ssh/config.local" ]; then
-      printf '# Machine-specific SSH hosts — not tracked in dotfiles.\n' > "$HOME/.ssh/config.local"
-      ok "created ~/.ssh/config.local"
-    fi
-  fi
-  ok "configs linked"
-}
-
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Homebrew
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # trust_brew_taps — Homebrew only loads packages from third-party taps
 # trusted on this machine; listing a tap in the Brewfile trusts it.
@@ -152,18 +151,16 @@ trust_brew_taps() {
   taps="$(awk '/^tap "/ { gsub(/^tap "|".*$/, ""); print }' "$DOTFILES_DIR/Brewfile")"
   [ -n "$taps" ] || return 0
   # shellcheck disable=SC2086  # one argument per tap
-  brew trust --quiet --tap $taps || warn "could not trust the Brewfile taps"
+  brew trust --quiet --tap $taps || fail "could not trust the Brewfile taps"
 }
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Shell
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 clone_repo() {
   [ -d "$2/.git" ] || git clone --depth=1 "$1" "$2"
 }
 
-# setup_shell — oh-my-zsh and its plugins, and starship. Run after link_all:
+# setup_shell — oh-my-zsh and its plugins, and starship. Run after link_core:
 # the oh-my-zsh installer keeps an existing ~/.zshrc.
 setup_shell() {
   local installer plugins="$HOME/.oh-my-zsh/custom/plugins"
@@ -208,13 +205,20 @@ set_default_shell_zsh() {
   fi
 }
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Git and SSH
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-# setup_git_identity — create ~/.gitconfig.local and ask once for the commit
-# name and email it stores. Run before link_all: the identity already in
-# ~/.gitconfig (e.g. set by Codespaces) is offered as the default.
+# Keep the original in the same directory so its relative includes still work.
+preserve_git_config() {
+  local current="$HOME/.gitconfig" previous="$HOME/.gitconfig.previous"
+  [ -e "$current" ] || [ -L "$current" ] || return 0
+  [ "$current" -ef "$DOTFILES_DIR/git/gitconfig" ] && return 0
+  if [ -e "$previous" ] || [ -L "$previous" ]; then
+    fail "Reconcile $current and $previous before linking Git. Both files were preserved."
+  fi
+  mv "$current" "$previous"
+}
+
+# Store prompted defaults below preserved conditional identities in Git precedence.
 setup_git_identity() {
   local key label value
   if [ ! -f "$HOME/.gitconfig.local" ]; then
@@ -222,13 +226,15 @@ setup_git_identity() {
     ok "created ~/.gitconfig.local"
   fi
   for key in user.name user.email; do
-    [ -n "$(git config --file "$HOME/.gitconfig.local" "$key" || true)" ] && continue
     [ "$key" = "user.name" ] && label="Name" || label="Email"
-    value="$(ask "$label for git commits:" "$(git config --global "$key" || true)")"
+    # Resolve global identity outside a worktree so a per-repository value
+    # cannot suppress the prompt for a machine-wide default.
+    [ -n "$(git -C / config --global --includes "$key" || true)" ] && continue
+    value="$(ask "$label for git commits:")"
     if [ -n "$value" ]; then
-      git config --file "$HOME/.gitconfig.local" "$key" "$value"
+      git config --file "$HOME/.gitconfig.identity" "$key" "$value"
     else
-      warn "no git $key — set it in ~/.gitconfig.local"
+      warn "no git $key — set it in ~/.gitconfig.identity"
     fi
   done
 }
@@ -236,7 +242,7 @@ setup_git_identity() {
 # git_local_default <key> <value> — set in ~/.gitconfig.local unless this
 # machine already has a value. Returns 1 when it left a value alone.
 git_local_default() {
-  [ -z "$(git config --file "$HOME/.gitconfig.local" "$1" || true)" ] || return 1
+  [ -z "$(git config --global --includes "$1" || true)" ] || return 1
   git config --file "$HOME/.gitconfig.local" "$1" "$2"
 }
 
@@ -255,9 +261,7 @@ ensure_ssh_key() {
   cat "$key.pub"
 }
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # VSCode
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 install_vscode_extensions() {
   command -v code >/dev/null 2>&1 || return 0
@@ -266,6 +270,6 @@ install_vscode_extensions() {
   while IFS= read -r extension; do
     case "$extension" in ''|'#'*) continue ;; esac
     printf '%s\n' "$installed" | grep -qix "$extension" \
-      || code --install-extension "$extension" || warn "could not install $extension"
+      || code --install-extension "$extension" || fail "could not install $extension"
   done < "$DOTFILES_DIR/settings/vscode/extensions.txt"
 }

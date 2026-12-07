@@ -4,57 +4,33 @@
 
 [![CI](https://github.com/bulicmatko/dotfiles/actions/workflows/ci.yml/badge.svg)](https://github.com/bulicmatko/dotfiles/actions/workflows/ci.yml)
 
-Personal dotfiles — the single source of truth for every machine I use:
-macOS laptops, Linux boxes, and devcontainers.
+## Set up your machine
 
-Everything is **symlinked** from this repo into place, so editing a setting in
-any tool changes the file _in this repo_. Commit and push on one machine,
-pull on another — done.
-
-The repo contains **no personal identity**: the installer asks for a git
-name/email on first run and stores them in untracked `~/.gitconfig.local`.
-Anyone can use these dotfiles as-is.
-
-## Setup
+Clone the repo somewhere permanent. The installer links your configuration files to this checkout. On a minimal Debian or Ubuntu system, install Git first with `apt-get update && apt-get install -y git` as root.
 
 ```sh
 git clone https://github.com/bulicmatko/dotfiles.git ~/Projects/dotfiles
 cd ~/Projects/dotfiles
-./install.sh
 ```
 
-`install.sh` detects the platform (or force one with
-`./install.sh macos|linux|devcontainer`), asks before each step (Enter = yes),
-and is safe to re-run. Files it would overwrite are kept as
-`<name>.backup.<timestamp>`.
+| Machine | Command | What setup offers |
+| --- | --- | --- |
+| Mac | `./install.sh macos` | zsh, Starship, Git and SSH configuration, shell tools, Homebrew packages and apps, editor and Warp settings, SSH key with Apple Keychain, macOS preferences and wallpaper. See the [Brewfile](Brewfile) and [system preferences](os/macos/defaults.sh). |
+| Debian/Ubuntu workbox | `./install.sh linux` | zsh, Git, curl, keychain and fzf through apt, shell tools, Git and SSH configuration, an SSH key, zsh as the login shell, and optional application settings. |
+| Headless Debian/Ubuntu VPS | `./install.sh vps` | The workbox terminal setup, including keychain, fzf, Git, SSH and a zsh login shell. Desktop settings and editor extensions are skipped. |
+| Devcontainer or Codespace | `./install.sh devcontainer` | zsh, Oh My Zsh, Starship and Git configuration. The installer adds missing zsh, Git and curl through apt. The project image supplies the language tools. |
 
-On macOS it installs Homebrew and everything in the [Brewfile](Brewfile),
-links the zsh, git, ssh, Zed, VSCode, Warp, Claude Code, and GitHub CLI
-config, sets up oh-my-zsh with the starship prompt and nvm, creates an
-ed25519 SSH key with its passphrase in the Apple keychain (add the printed
-public key to [GitHub](https://github.com/settings/keys)), and applies the
-system settings in [os/macos/defaults.sh](os/macos/defaults.sh). Linux gets
-the same configs and shell via apt; devcontainers get zsh, starship, and git.
+On first setup, `./install.sh` detects macOS, Linux or a container. Choose `vps` explicitly for a headless server. VS Code can run setup automatically when it opens a [devcontainer](#devcontainers).
 
-Fresh Debian and Ubuntu machines ship without git — install it before cloning
-with `sudo apt-get update && sudo apt-get install -y git` (drop `sudo` when
-logged in as root).
+On a Mac or Linux host, **Link terminal configuration** links your zsh, Starship, Git and SSH files. **Install shell tools** installs Oh My Zsh, Starship and nvm. **Link application settings** links Zed, VS Code, Claude Code and GitHub CLI settings, adds Warp settings on macOS, and installs extensions when the `code` command is available.
 
-## Staying in sync
+**Without a terminal, setup accepts the defaults**, including macOS preferences on a fresh install. Creating an SSH key requires a terminal. Existing regular configs are backed up beside their destinations. Git settings and SSH hosts remain active through `~/.gitconfig.previous` and `~/.ssh/config.local`. If the corresponding migration destination already exists alongside an unmanaged config, setup asks you to reconcile the files.
 
-Tweak a setting inside Zed, VSCode, or Warp and the file in this repo
-changes — commit and push. Keep the tools' own settings sync off so the repo
-stays the source of truth.
+## Update or change your setup
 
-On every other machine, run `dotfiles-update` (in `bin/`, which `zshrc` puts
-on PATH). It pulls the repo, upgrades Homebrew, installs apps added to the
-Brewfile, updates oh-my-zsh, links new configs, installs VSCode extensions,
-and re-applies the macOS settings.
-
-Apps removed from the Brewfile are never uninstalled automatically: for each
-one still installed, `dotfiles-update` asks `[y/N]` once. Each machine
-remembers the commit it last updated from in a local git ref,
-`refs/dotfiles/last-update`, which is never pushed.
+- **Sync changes across machines.** Editing a linked file edits the checkout. Commit and push, then run `dotfiles-update` on each other machine. It pulls changes and reapplies your enabled links, extensions, Oh My Zsh plugins, Homebrew packages and macOS preferences. It asks before uninstalling an app removed from the Brewfile.
+- **Change your choices.** Run `./install.sh` again. It reads your profile and choices from `~/.config/dotfiles/profile` and offers them as defaults. On an older installation, run setup once to record missing choices. Disabling a group skips future setup for it. Existing links still point to the checkout.
+- **Repeat an install-time step.** Use `./install.sh` for apt packages, nvm, SSH key creation, login shell or wallpaper.
 
 ## Claude Code status line
 
@@ -90,11 +66,10 @@ the [node](devcontainer/node/devcontainer.json),
 
 ## Machine-specific overrides
 
-Untracked files, included last so they win over the synced config:
-
 | File                  | Purpose                                                        |
 | --------------------- | -------------------------------------------------------------- |
-| `~/.gitconfig.local`  | commit identity + git overrides (work email, credential helper) |
+| `~/.gitconfig.identity` | fallback commit name and email |
+| `~/.gitconfig.local` | explicit Git overrides, including the credential helper |
 | `~/.zshrc.local`      | extra shell config, sourced at the end of `zshrc`              |
 | `~/.ssh/config.local` | private SSH hosts (VPS IPs, work jumphosts)                    |
 

@@ -16,14 +16,21 @@ set -euo pipefail
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$DOTFILES_DIR/scripts/lib.sh"
 
-TARGET="${1:-$(detect_target)}"
+if [ "$#" -gt 0 ]; then
+  TARGET="$1"
+elif [ -f "$profile_file" ]; then
+  IFS= read -r TARGET < "$profile_file"
+else
+  TARGET="$(detect_target)"
+fi
 
 case "$TARGET" in
+  vps) exec bash "$DOTFILES_DIR/os/linux/install.sh" vps ;;
   macos|linux|devcontainer)
     exec bash "$DOTFILES_DIR/os/$TARGET/install.sh"
     ;;
   *)
-    echo "Unsupported platform: $TARGET (expected macos, linux, or devcontainer)" >&2
+    echo "Unsupported platform: $TARGET (expected macos, linux, vps, or devcontainer)" >&2
     exit 1
     ;;
 esac
