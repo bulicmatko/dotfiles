@@ -52,7 +52,9 @@ Brewfile, updates oh-my-zsh, links new configs, installs VSCode extensions,
 and re-applies the macOS settings.
 
 Apps removed from the Brewfile are never uninstalled automatically: for each
-one still installed, `dotfiles-update` asks `[y/N]`.
+one still installed, `dotfiles-update` asks `[y/N]` once. Each machine
+remembers the commit it last updated from in a local git ref,
+`refs/dotfiles/last-update`, which is never pushed.
 
 ## Claude Code status line
 
