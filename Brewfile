@@ -6,13 +6,17 @@
 # GUI app it belongs with. A third-party tap sits directly above the package it
 # provides; every tap listed here is trusted on install.
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Terminal & shell
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 cask "warp"     # Warp — main terminal
 brew "starship" # the prompt — configured in settings/starship/
 brew "fzf"      # fuzzy finder — Ctrl-R history, **<Tab> completion
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Files, text & system
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 brew "eza"     # modern ls — git status, icons (aliased in zshrc)
 brew "tree"    # print directory trees in the terminal
@@ -20,18 +24,24 @@ brew "ripgrep" # rg — fast recursive grep, called constantly by coding agents
 brew "jq"      # command-line JSON processor
 brew "btop"    # pretty resource monitor (htop successor)
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Editors
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 cask "zed"                # Zed — primary editor, fast and native
 cask "visual-studio-code" # VSCode — extensions installed from settings/vscode/
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Git & code hosting
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 brew "git-delta" # syntax-highlighted git diff pager (wired per machine)
 brew "gh"        # GitHub CLI — PRs, issues, auth from the terminal
 brew "glab"      # GitLab CLI — same idea for GitLab
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Languages & runtimes
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 tap "oven-sh/bun"      # the only source of the bun formula
 brew "oven-sh/bun/bun" # Bun — fast JS runtime, bundler, package manager
@@ -44,7 +54,9 @@ brew "go"              # Go compiler and toolchain
 # Native build dependencies — uncomment when image tooling needs them:
 # brew "vips"          # fast image processing (sharp/image pipelines)
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Containers & infrastructure
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 cask "docker-desktop" # Docker engine + GUI for macOS (ships the docker CLI)
 cask "lens"           # Kubernetes IDE — browse clusters visually
@@ -58,26 +70,34 @@ brew "hashicorp/tap/terraform" # infrastructure as code
 brew "ansible" # configuration management — playbooks run over SSH
 brew "hcloud"  # Hetzner Cloud CLI — servers, volumes, firewalls
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Web, APIs & databases
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 cask "google-chrome" # Chrome — testing + fallback browser
 cask "postman"       # API client for testing HTTP endpoints
 brew "mkcert"        # locally-trusted HTTPS certificates for dev servers
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # AI tooling
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 cask "claude"      # Claude desktop app
 cask "claude-code" # Claude Code CLI — `claude` in the terminal
 cask "codex-app"   # OpenAI Codex desktop app
 cask "lm-studio"   # download and run local LLMs with a GUI
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Notes, docs & planning
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 cask "notion" # notes and docs
 cask "linear" # Linear — issue tracking and project planning
 cask "drawio" # diagrams and flowcharts
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Communication
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 cask "slack"             # team chat
 cask "microsoft-teams"   # work meetings/chat
@@ -85,17 +105,23 @@ cask "microsoft-outlook" # work email/calendar
 cask "telegram-desktop"  # personal messaging
 cask "whatsapp"          # personal messaging
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Security & networking
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 cask "1password"       # password manager
 cask "openvpn-connect" # VPN client
 cask "wireshark-app"   # Wireshark GUI network packet analyzer
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # macOS utilities
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 cask "the-unarchiver" # extract rar/7z/... archives Finder cannot open
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Fonts
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # Nerd Font builds: same letterforms + ligatures, plus icon glyphs for
 # starship presets, eza --icons, and TUI tools.

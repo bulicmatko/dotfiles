@@ -1,7 +1,9 @@
 # ~/.zshrc — managed by https://github.com/bulicmatko/dotfiles
 # Machine-specific additions belong in ~/.zshrc.local (sourced at the end).
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Homebrew
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # Put brew on PATH and export its env vars, whichever install location exists.
 if [[ -x /opt/homebrew/bin/brew ]]; then
@@ -12,14 +14,18 @@ elif [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 fi
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Dotfiles
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # Locate the repo by resolving this file's symlink (%x = file being sourced),
 # and put its bin/ on PATH — any script dropped there exists on every machine.
 export DOTFILES="${${(%):-%x}:A:h:h}"
 export PATH="$DOTFILES/bin:$PATH"
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # oh-my-zsh
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # Skip oh-my-zsh's "insecure completion directories" check (slow, and noisy
 # on Homebrew-managed completion dirs).
@@ -51,7 +57,9 @@ plugins=(
 # missing — ./install.sh restores it.
 [[ -f "$ZSH/oh-my-zsh.sh" ]] && source "$ZSH/oh-my-zsh.sh"
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # History
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 HISTSIZE=100000                # lines kept in memory
 SAVEHIST=100000                # lines kept in ~/.zsh_history
@@ -60,7 +68,9 @@ setopt HIST_IGNORE_ALL_DUPS    # a repeated command keeps only its newest entry
 setopt HIST_IGNORE_SPACE       # commands starting with a space are not saved
 setopt HIST_REDUCE_BLANKS      # strip superfluous whitespace before saving
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Shell extras
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # fzf — fuzzy Ctrl-R history search, Ctrl-T file picker, **<Tab> completion.
 # Key bindings need a terminal, so shells without one ($TTY empty — editors
@@ -75,7 +85,9 @@ if [[ -n $TTY ]] && command -v fzf >/dev/null 2>&1; then
   unset fzf_init
 fi
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Prompt
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # starship — fast cross-shell prompt, configured in ~/.config/starship.toml
 # (symlinked from settings/starship/starship.toml).
@@ -83,7 +95,9 @@ if command -v starship >/dev/null 2>&1; then
   eval "$(starship init zsh)"
 fi
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # SSH keys
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # macOS needs nothing here: ~/.ssh/config (AddKeysToAgent + UseKeychain) loads
 # the key from the Apple keychain on first use.
@@ -93,7 +107,9 @@ if [[ "$OSTYPE" != darwin* ]] && command -v keychain >/dev/null 2>&1; then
   eval "$(keychain --eval --quiet id_ed25519 2>/dev/null)"
 fi
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Toolchains
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # nvm — Node version manager (installed into ~/.nvm by the install script).
 # Sourced with --no-use so startup skips nvm's own version activation; the
@@ -141,7 +157,9 @@ export BUN_INSTALL="$HOME/.bun"
 # Vite+ — PATH, the `vp env use` wrapper and completions, written by its installer.
 [[ -f "$HOME/.config/vite-plus/env" ]] && source "$HOME/.config/vite-plus/env"
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Aliases
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 alias -- -="cd -"      # `-` jumps back to the previous directory
 alias ..="cd .."
@@ -161,7 +179,9 @@ fi
 # Trailing space makes the word after sudo expand as an alias too.
 alias sudo="sudo "
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Miscellaneous
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # Default editor for git, crontab, etc. — vim, falling back to vi on
 # machines that ship without it.
@@ -184,7 +204,9 @@ if [[ "$OSTYPE" == darwin* ]]; then
   export LC_CTYPE="en_US.UTF-8"
 fi
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Machine-local overrides (not tracked in the repo)
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # The || true keeps a missing (optional) file from leaving $? = 1, which
 # would paint the very first prompt in its error state.

@@ -5,7 +5,9 @@
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export DOTFILES_DIR
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Output and prompts
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 info() { printf '\033[34m[info]\033[0m %s\n' "$*"; }
 ok()   { printf '\033[32m[ ok ]\033[0m %s\n' "$*"; }
@@ -33,7 +35,9 @@ confirm() {
   esac
 }
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Platform
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # First line is the installed profile. Remaining lines are selected setup choices.
 profile_file="$HOME/.config/dotfiles/profile"
@@ -76,7 +80,9 @@ detect_sudo() {
   fi
 }
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Config links
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 link_core() {
   local ssh_config="$HOME/.ssh/config" ssh_local="$HOME/.ssh/config.local"
@@ -142,7 +148,9 @@ link_file() {
   ok "linked $dst"
 }
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Homebrew
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # trust_brew_taps — Homebrew only loads packages from third-party taps
 # trusted on this machine; listing a tap in the Brewfile trusts it.
@@ -154,7 +162,9 @@ trust_brew_taps() {
   brew trust --quiet --tap $taps || fail "could not trust the Brewfile taps"
 }
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Shell
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 clone_repo() {
   [ -d "$2/.git" ] || git clone --depth=1 "$1" "$2"
@@ -205,7 +215,9 @@ set_default_shell_zsh() {
   fi
 }
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Git and SSH
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 # Keep the original in the same directory so its relative includes still work.
 preserve_git_config() {
@@ -261,7 +273,9 @@ ensure_ssh_key() {
   cat "$key.pub"
 }
 
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # VSCode
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 install_vscode_extensions() {
   command -v code >/dev/null 2>&1 || return 0
