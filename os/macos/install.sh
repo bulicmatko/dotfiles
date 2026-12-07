@@ -1,142 +1,66 @@
 #!/usr/bin/env bash
 #
-# macOS setup — guided, step-by-step installer for Homebrew apps, zsh +
-# oh-my-zsh + starship, git, SSH keychain, and symlinked app settings.
-#
-# Interactive when run from a terminal (choose apps, confirm each step);
-# fully automatic when run without a TTY.
+# macOS setup: Homebrew and the Brewfile, configs, shell, SSH key, VSCode
+# extensions, system settings. Asks before each step; runs everything
+# without a TTY.
 
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/scripts/lib.sh"
 
 [ "$(uname -s)" = "Darwin" ] || fail "this script is macOS-only — use ./install.sh"
 
-STEP_TOTAL=7
-print_banner "macOS"
-
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-step "Homebrew" "Package manager used for everything in the Brewfile."
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
-if command -v brew >/dev/null 2>&1; then
-  ok "Homebrew already installed"
-elif confirm "Homebrew is missing — install it now?"; then
-  /bin/bash -c "$(curl -fsSL --retry 3 --connect-timeout 10 --max-time 600 https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-else
-  warn "skipping Homebrew — application install will be skipped too"
+step "Homebrew and apps"
+if ! command -v brew >/dev/null 2>&1 && confirm "Install Homebrew?"; then
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
-
-# Make brew available in this shell (Apple Silicon and Intel paths).
 if [ -x /opt/homebrew/bin/brew ]; then
   eval "$(/opt/homebrew/bin/brew shellenv)"
 elif [ -x /usr/local/bin/brew ]; then
   eval "$(/usr/local/bin/brew shellenv)"
 fi
-
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-step "Applications" "Pick which Brewfile formulae and casks to install."
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
-if ! command -v brew >/dev/null 2>&1; then
-  warn "Homebrew not available — skipping applications"
-elif confirm "Choose and install applications from the Brewfile?"; then
+if command -v brew >/dev/null 2>&1 && confirm "Install the apps in the Brewfile?"; then
   trust_brew_taps
-  choose_brew_packages
-  if [ -n "$BREWFILE_TO_USE" ]; then
-    # Guarded so one failing formula/cask (e.g. an app that already exists in
-    # /Applications from a manual install) never aborts the remaining steps.
-    # Large apps take many minutes, hence the heartbeat.
-    with_heartbeat "installing applications" \
-      brew bundle --file="$BREWFILE_TO_USE" \
-      || warn "brew bundle reported issues — fix them and re-run ./install.sh"
-  fi
-else
-  warn "skipping applications"
+  brew bundle --file="$DOTFILES_DIR/Brewfile" || warn "brew bundle reported issues — fix them and re-run"
 fi
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-step "Shell" "oh-my-zsh + starship prompt + zsh-autosuggestions + nvm."
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
-if confirm "Set up zsh (links ~/.zshrc into this repo)?"; then
-  setup_zsh
-  setup_starship
-  setup_nvm
-else
-  warn "skipping shell setup"
-fi
-
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-step "Git" "Aliases + shared config; machine overrides in ~/.gitconfig.local."
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
-if confirm "Set up git config (links ~/.gitconfig into this repo)?"; then
-  setup_git
-  # Store git HTTPS credentials in the macOS keychain (machine-local setting).
-  if git_local_default credential.helper osxkeychain; then
-    ok "git credential.helper set to osxkeychain in ~/.gitconfig.local"
-  fi
-
-  # delta — syntax-highlighted diff pager (from the Brewfile). Machine-local
-  # so machines without delta keep git's default pager working.
+step "Configs"
+if confirm "Link the configs (zsh, git, ssh, Zed, VSCode, Warp, Claude Code, gh)?"; then
+  setup_git_identity
+  link_all macos
+  git_local_default credential.helper osxkeychain || true
+  # delta pages git diffs; set per machine so git still works without it.
   if git_local_default core.pager delta; then
     git config --file "$HOME/.gitconfig.local" interactive.diffFilter "delta --color-only"
     git config --file "$HOME/.gitconfig.local" delta.navigate true
     git config --file "$HOME/.gitconfig.local" delta.line-numbers true
-    ok "git diffs paged through delta (in ~/.gitconfig.local)"
   fi
-else
-  warn "skipping git setup"
 fi
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-step "SSH + Apple keychain" "Key generation and automatic passphrase loading."
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+step "Shell"
+if confirm "Set up oh-my-zsh, starship and nvm?"; then
+  setup_shell
+  setup_nvm
+fi
 
-if confirm "Set up SSH (links ~/.ssh/config, keychain-backed key)?"; then
-  setup_ssh_config
+step "SSH key"
+if confirm "Set up the SSH key (passphrase kept in the Apple keychain)?"; then
   ensure_ssh_key
-
-  SSH_KEY="$HOME/.ssh/id_ed25519"
-  if [ -f "$SSH_KEY" ]; then
-    # Stores the passphrase in the Apple keychain; combined with UseKeychain +
-    # AddKeysToAgent in ssh/config the key loads automatically from then on.
-    ssh-add --apple-use-keychain "$SSH_KEY" || warn "could not add key to keychain"
+  if [ -f "$HOME/.ssh/id_ed25519" ]; then
+    ssh-add --apple-use-keychain "$HOME/.ssh/id_ed25519" || warn "could not add the key to the keychain"
   fi
-else
-  warn "skipping SSH setup"
 fi
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-step "App settings" "Symlink Zed, VSCode, Warp, Claude Code, and gh config; VSCode extensions."
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+step "VSCode extensions"
+install_vscode_extensions
 
-if confirm "Link editor/terminal settings and install VSCode extensions?"; then
-  setup_app_settings
-  install_vscode_extensions
-else
-  warn "skipping app settings"
-fi
-
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-step "macOS system settings" "defaults write tweaks — restarts Dock and Finder."
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
-if confirm "Apply macOS system settings (Dock and Finder will restart)?"; then
+step "macOS settings"
+if confirm "Apply macOS system settings (Dock and Finder restart)?"; then
   bash "$DOTFILES_DIR/os/macos/defaults.sh"
-else
-  warn "skipping system settings — run ./os/macos/defaults.sh later"
 fi
-
-# Desktop wallpaper — the repo ships one in assets/. macOS may show a one-time
-# automation permission prompt for the terminal on first use.
-if [ -f "$DOTFILES_DIR/assets/wallpaper.jpg" ] && confirm "Set the desktop wallpaper from assets/wallpaper.jpg?"; then
-  if osascript -e 'tell application "System Events" to set picture of every desktop to "'"$DOTFILES_DIR"'/assets/wallpaper.jpg"' >/dev/null 2>&1; then
-    ok "wallpaper set"
-  else
-    warn "could not set wallpaper — grant the terminal Automation permission and re-run"
-  fi
+if confirm "Set the desktop wallpaper from assets/wallpaper.jpg?"; then
+  osascript -e "tell application \"System Events\" to set picture of every desktop to \"$DOTFILES_DIR/assets/wallpaper.jpg\"" >/dev/null \
+    || warn "could not set the wallpaper — allow the terminal under Privacy & Security > Automation"
 fi
 
 printf '\n'
-ok "macOS setup complete — open a new terminal to load the new shell config"
+ok "macOS setup complete — open a new terminal"

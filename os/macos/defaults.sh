@@ -266,7 +266,7 @@ defaults write com.apple.dock wvous-br-corner -int 1
 # wallpaper can.
 #
 # An app that is not installed is skipped rather than added as a broken
-# entry, so a machine that left it out of the Brewfile picker stays tidy.
+# entry.
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 while IFS='|' read -r login_name login_path; do

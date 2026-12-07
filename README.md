@@ -12,13 +12,8 @@ any tool changes the file _in this repo_. Commit and push on one machine,
 pull on another — done.
 
 The repo contains **no personal identity**: the installer asks for a git
-name/email on first run and stores them in untracked `~/.gitconfig.local`,
-and app choice is a per-machine pick from the Brewfile. Anyone can use these
-dotfiles as-is.
-
-<p align="center">
-  <img src="assets/readme/overview.svg" alt="The guided installer and the Brewfile picker beside dotfiles-doctor and the Claude Code status line" width="100%">
-</p>
+name/email on first run and stores them in untracked `~/.gitconfig.local`.
+Anyone can use these dotfiles as-is.
 
 ## Setup
 
@@ -29,61 +24,35 @@ cd ~/Projects/dotfiles
 ```
 
 `install.sh` detects the platform (or force one with
-`./install.sh macos|linux|devcontainer`), is safe to re-run any time, and
-backs up files it would overwrite as `<name>.backup.<timestamp>`.
+`./install.sh macos|linux|devcontainer`), asks before each step (Enter = yes),
+and is safe to re-run. Files it would overwrite are kept as
+`<name>.backup.<timestamp>`.
+
+On macOS it installs Homebrew and everything in the [Brewfile](Brewfile),
+links the zsh, git, ssh, Zed, VSCode, Warp, Claude Code, and GitHub CLI
+config, sets up oh-my-zsh with the starship prompt and nvm, creates an
+ed25519 SSH key with its passphrase in the Apple keychain (add the printed
+public key to [GitHub](https://github.com/settings/keys)), and applies the
+system settings in [os/macos/defaults.sh](os/macos/defaults.sh). Linux gets
+the same configs and shell via apt; devcontainers get zsh, starship, and git.
 
 Fresh Debian and Ubuntu machines ship without git — install it before cloning
 with `sudo apt-get update && sudo apt-get install -y git` (drop `sudo` when
 logged in as root).
 
-## Guided installer
-
-Numbered steps that ask before running (Enter = yes). Without a TTY there are
-no prompts: every step runs and the full Brewfile is installed, so unattended
-setups never hang.
-
-<p align="center">
-  <img src="assets/readme/installer.svg" alt="The guided installer: banner with target, user, and host, then numbered steps that ask before running" width="100%">
-</p>
-
-On macOS it installs Homebrew and the [Brewfile](Brewfile), oh-my-zsh with
-the starship prompt and nvm, links the zsh, git, ssh, editor, Warp, Claude
-Code, and GitHub CLI config, generates an ed25519 SSH key with its passphrase
-in the Apple keychain (add the printed public key to
-[GitHub](https://github.com/settings/keys)), and applies system settings from
-[os/macos/defaults.sh](os/macos/defaults.sh) — keyboard, Finder, Dock,
-screen saver, login items. Linux gets the same shell, git, and editor setup
-via apt; devcontainers a headless subset (zsh, starship, git).
-
-## App picker
-
-The [Brewfile](Brewfile) lists _every_ app and CLI, and the installer turns
-it into a checkbox picker so each machine installs only what it needs. Space
-toggles, ↑/↓ move, `a` selects all, `n` selects none, Enter confirms.
-
-<p align="center">
-  <img src="assets/readme/picker.svg" alt="The Brewfile picker: sections as headings, every package checked by default, installed ones annotated" width="100%">
-</p>
-
-The selection is saved to `~/.Brewfile.local`, so apps you skipped stay
-skipped on updates. Re-run `./install.sh` to change it.
-
 ## Staying in sync
 
-Tweak a setting inside VSCode, Zed, or Warp and the file in this repo
-changes — commit, push, and `git pull` on the other machine. Keep the tools'
-own settings sync off so the repo stays the source of truth.
+Tweak a setting inside Zed, VSCode, or Warp and the file in this repo
+changes — commit and push. Keep the tools' own settings sync off so the repo
+stays the source of truth.
 
-Two commands live in `bin/`, which `zshrc` puts on PATH:
+On every other machine, run `dotfiles-update` (in `bin/`, which `zshrc` puts
+on PATH). It pulls the repo, upgrades Homebrew, installs apps added to the
+Brewfile, updates oh-my-zsh, links new configs, installs VSCode extensions,
+and re-applies the macOS settings.
 
-```sh
-dotfiles-update   # pull the repo, update Homebrew, oh-my-zsh, symlinks, extensions, macOS settings
-dotfiles-doctor   # check every symlink, the git identity, and shell components
-```
-
-<p align="center">
-  <img src="assets/readme/doctor.svg" alt="dotfiles-doctor on a healthy Mac: every symlink, the local overrides and git identity, shell components, Homebrew, and leftover backups" width="100%">
-</p>
+Apps removed from the Brewfile are never uninstalled automatically: for each
+one still installed, `dotfiles-update` asks `[y/N]`.
 
 ## Claude Code status line
 
@@ -126,7 +95,6 @@ Untracked files, included last so they win over the synced config:
 | `~/.gitconfig.local`  | commit identity + git overrides (work email, credential helper) |
 | `~/.zshrc.local`      | extra shell config, sourced at the end of `zshrc`              |
 | `~/.ssh/config.local` | private SSH hosts (VPS IPs, work jumphosts)                    |
-| `~/.Brewfile.local`   | this machine's app selection from the Brewfile                 |
 
 ## License
 

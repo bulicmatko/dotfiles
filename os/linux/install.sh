@@ -1,109 +1,51 @@
 #!/usr/bin/env bash
 #
-# Linux setup (Debian/Ubuntu based) — guided, step-by-step installer for
-# desktops and VPS boxes: zsh + oh-my-zsh + starship, git/ssh config, and
-# editor settings linked so they are ready whenever the apps get installed.
-#
-# Interactive when run from a terminal; fully automatic without a TTY.
+# Linux setup (Debian/Ubuntu): apt packages, configs, shell, SSH key, VSCode
+# extensions, zsh as login shell. Asks before each step; runs everything
+# without a TTY.
 
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/scripts/lib.sh"
 
 [ "$(uname -s)" = "Linux" ] || fail "this script is Linux-only — use ./install.sh"
-
-# Root/sudo is only needed for the apt step — everything else lives in $HOME,
-# so a machine without sudo still gets the full shell/git/ssh/editor setup.
 detect_sudo
 
-STEP_TOTAL=6
-print_banner "Linux"
-
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-step "Packages" "zsh, git, curl, keychain, and fzf via apt."
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
-# zsh      — the shell itself
-# git      — clones oh-my-zsh plugins (and everything else)
-# curl     — fetches the oh-my-zsh installer
-# keychain — keeps one ssh-agent alive across sessions (used in zsh/zshrc)
-# fzf      — fuzzy Ctrl-R history and file finding (wired in zsh/zshrc)
+# zsh, git, curl for the shell setup; keychain shares one ssh-agent across
+# sessions and fzf powers Ctrl-R/Ctrl-T (both wired in zshrc).
 PKGS=(zsh git curl keychain fzf)
 
-if ! command -v apt-get >/dev/null 2>&1; then
-  warn "apt-get not found — install ${PKGS[*]} manually"
-elif [ "$(id -u)" -ne 0 ] && [ -z "$SUDO" ]; then
-  warn "no root and no sudo — skipping packages; install ${PKGS[*]} manually"
-elif confirm "Install base packages via apt?"; then
+step "Packages"
+if [ "$(id -u)" -ne 0 ] && [ -z "$SUDO" ]; then
+  warn "no root or sudo — install ${PKGS[*]} yourself"
+elif confirm "Install ${PKGS[*]} with apt?"; then
   $SUDO apt-get update
-  # One transaction first; if a package is unavailable on this release
-  # (apt aborts the whole transaction for one unknown name), fall back to
-  # one-by-one so the rest still install.
-  if ! $SUDO apt-get install -y "${PKGS[@]}"; then
-    warn "batch install failed — retrying packages one by one"
-    for pkg in "${PKGS[@]}"; do
-      $SUDO apt-get install -y "$pkg" || warn "could not install $pkg"
-    done
-  fi
-else
-  warn "skipping packages"
+  $SUDO apt-get install -y "${PKGS[@]}"
 fi
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-step "Shell" "oh-my-zsh + starship prompt + zsh-autosuggestions + nvm."
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+step "Configs"
+if confirm "Link the configs (zsh, git, ssh, Zed, VSCode, Claude Code, gh)?"; then
+  setup_git_identity
+  link_all linux
+  git_local_default credential.helper cache || true
+fi
 
-if confirm "Set up zsh (links ~/.zshrc into this repo)?"; then
-  setup_zsh
-  setup_starship
+step "Shell"
+if confirm "Set up oh-my-zsh, starship and nvm?"; then
+  setup_shell
   setup_nvm
-else
-  warn "skipping shell setup"
 fi
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-step "Git" "Aliases + shared config; machine overrides in ~/.gitconfig.local."
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
-if confirm "Set up git config (links ~/.gitconfig into this repo)?"; then
-  setup_git
-  # Cache git HTTPS credentials in memory (machine-local setting).
-  if git_local_default credential.helper cache; then
-    ok "git credential.helper set to cache in ~/.gitconfig.local"
-  fi
-else
-  warn "skipping git setup"
-fi
-
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-step "SSH" "Config link and key generation."
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
-if confirm "Set up SSH (links ~/.ssh/config)?"; then
-  setup_ssh_config
+step "SSH key"
+if confirm "Set up the SSH key?"; then
   ensure_ssh_key
-else
-  warn "skipping SSH setup"
 fi
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-step "App settings" "Zed, VSCode, Claude Code, and gh links (harmless before the apps exist)."
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+step "VSCode extensions"
+install_vscode_extensions
 
-if confirm "Link editor settings and install VSCode extensions?"; then
-  setup_app_settings
-  install_vscode_extensions
-else
-  warn "skipping app settings"
-fi
-
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-step "Default shell" "Make zsh the login shell."
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
-if confirm "Set zsh as the default shell?"; then
+step "Login shell"
+if confirm "Make zsh the login shell?"; then
   set_default_shell_zsh
-else
-  warn "skipping default shell change"
 fi
 
 printf '\n'

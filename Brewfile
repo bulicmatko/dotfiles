@@ -1,19 +1,10 @@
-# Brewfile — every application on a Mac, installed with one call:
-#
-#   brew bundle --file=Brewfile
-#
-# Check what is missing:        brew bundle check --file=Brewfile
-# Remove everything unlisted:   brew bundle cleanup --file=Brewfile
-# Regenerate from a machine:    brew bundle dump --file=Brewfile --force
+# Brewfile — every app and CLI installed on a Mac. ./install.sh installs all
+# of it; dotfiles-update installs new entries and asks before uninstalling an
+# app that was removed here.
 #
 # Sections group packages by what they are for, so a CLI tool sits next to the
-# GUI app it belongs with. The installer's interactive picker reads them back:
-# each section becomes a heading, and the trailing comment on each line becomes
-# that line's description.
-#
-# A third-party tap sits directly above the package it provides. Trust is per
-# machine (Homebrew stores it in ~/.homebrew/trust.json), so the installer asks
-# once for every tap listed here.
+# GUI app it belongs with. A third-party tap sits directly above the package it
+# provides; every tap listed here is trusted on install.
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Terminal & shell
