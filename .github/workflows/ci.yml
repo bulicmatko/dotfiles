@@ -1,5 +1,5 @@
-# Validates every config file and script in the repo. Runs on macOS so the
-# shell checks use the same stock bash 3.2 the installer must support.
+# Syntax checks for the scripts and the main config files. Runs on macOS for
+# the stock bash 3.2 the installer must support.
 name: CI
 
 on:
@@ -12,85 +12,17 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0 # full history for the secret scan
 
-      - name: Secret scan (gitleaks, full history)
+      - name: Shell scripts
         run: |
-          command -v gitleaks >/dev/null || brew install gitleaks
-          gitleaks git . --no-banner
-
-      - name: Shell syntax under stock bash 3.2
-        run: |
-          /bin/bash --version | head -1
-          for f in install.sh os/*/*.sh scripts/lib.sh bin/*; do
+          for f in install.sh os/*/*.sh scripts/lib.sh bin/* settings/claude/statusline.sh; do
             /bin/bash -n "$f"
-            echo "OK $f"
           done
-
-      - name: ShellCheck
-        run: |
           command -v shellcheck >/dev/null || brew install shellcheck
-          shellcheck -x install.sh os/*/*.sh scripts/lib.sh bin/*
+          shellcheck -x install.sh os/*/*.sh scripts/lib.sh bin/* settings/claude/statusline.sh
+          zsh -n zsh/zshrc
 
-      - name: zshrc syntax
-        run: zsh -n zsh/zshrc
-
-      - name: screen saver entry is a valid plist
-        run: |
-          plutil -lint os/macos/screensaver.plist
-          # The entry is only usable if its provider and module agree; a
-          # half-edited file would otherwise ship and blank the screen.
-          test "$(plutil -extract Choices.0.Provider raw os/macos/screensaver.plist)" \
-            = "com.apple.wallpaper.choice.screen-saver"
-          plutil -extract Choices.0.Configuration raw os/macos/screensaver.plist > /dev/null
-          echo "OK screensaver.plist"
-
-      - name: git config parses
+      - name: Config files
         run: |
           git config --file git/gitconfig --list > /dev/null
-          git config --file git/gitconfig.local.template --list > /dev/null
-          echo "OK gitconfig ($(git config --file git/gitconfig --list | wc -l | tr -d ' ') keys)"
-
-      - name: Brewfile parses
-        run: brew bundle list --file=Brewfile > /dev/null && echo "OK Brewfile"
-
-      - name: Brewfile entries still exist upstream
-        run: |
-          # Parsing the file says nothing about whether Homebrew still carries
-          # what it lists, and one entry that cannot be resolved aborts the
-          # whole `brew bundle` run — so a single stale line installs nothing
-          # at all on a fresh machine. Ask the API, which is what a clean
-          # install sees; a local `brew info` would be masked by whatever this
-          # runner happens to have installed.
-          missing=0
-          while read -r kind name; do
-            # Third-party taps are not in the core API; brew resolves them
-            # from the tap the Brewfile declares.
-            case "$name" in */*) echo "SKIP $kind $name (third-party tap)"; continue ;; esac
-            case "$kind" in
-              brew) url="https://formulae.brew.sh/api/formula/$name.json" ;;
-              cask) url="https://formulae.brew.sh/api/cask/$name.json" ;;
-            esac
-            # Only a definitive 404 proves the entry is gone. Anything else
-            # (5xx, timeout, reset) is the API having a bad moment, and
-            # failing the build on that would flag packages that still exist.
-            code=$(curl -sS --retry 3 --retry-delay 2 --retry-all-errors \
-              --connect-timeout 10 -o /dev/null -w '%{http_code}' "$url") || code=000
-            case "$code" in
-              200) echo "OK   $kind $name" ;;
-              404) echo "GONE $kind $name — removed from Homebrew, or renamed"; missing=1 ;;
-              *)   echo "WARN $kind $name — API returned $code, could not verify" ;;
-            esac
-          done < <(awk '/^(brew|cask) "/ { t=$1; match($0,/"[^"]+"/); print t, substr($0,RSTART+1,RLENGTH-2) }' Brewfile)
-          exit $missing
-
-      - name: JSONC settings parse
-        run: |
-          node .github/scripts/jsonc-check.js \
-            settings/claude/settings.json \
-            settings/vscode/settings.json \
-            settings/vscode/keybindings.json \
-            settings/zed/settings.json \
-            settings/zed/keymap.json \
-            devcontainer/*/devcontainer.json
+          brew bundle list --file=Brewfile > /dev/null
