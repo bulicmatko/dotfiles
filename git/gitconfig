@@ -2,22 +2,17 @@
 # Machine-specific settings belong in ~/.gitconfig.local (included at the end,
 # so anything set there overrides this file).
 
-# Commit identity (user.name / user.email) is intentionally NOT in this file:
-# the install script asks for it and stores it in ~/.gitconfig.local (included
-# at the bottom), so anyone can use these dotfiles without editing them.
+# The installer saves your default commit identity in ~/.gitconfig.identity.
 
-# `git init` creates "main" instead of "master".
 [init]
   defaultBranch = main
 
 [alias]
-  # Fetch all
   fa = fetch --all
 
   # View abbreviated SHA, description, and history graph of the latest 20 commits
   lg = log --pretty=oneline --graph --abbrev-commit -n 20
 
-  # View the current working tree status using the short format
   st = status -sb
 
   # Show the diff between the latest commit and the current state
@@ -29,22 +24,17 @@
   # Pull in remote changes for the current repository and all its submodules
   pull-all = pull --recurse-submodules
 
-  # Pull with rebase
   pullr = pull --rebase
 
   # Delete any branches that have been merged into current branch, except 'main', 'master' and 'develop'
   delete-merged-branches = !"git branch --merged | grep -Ev \"(^\\*|main|master|develop)\" | xargs git branch -d"
 
-  # Clone a repository including all submodules
   clone-all = clone --recursive
 
-  # Search for branch
   brep = !git branch -a | grep
 
-  # Checkout
   co = checkout
 
-  # Commit with simple message inside editor
   cm = commit
 
   # Commit all changes
@@ -59,12 +49,10 @@
   # Switch to a branch, creating it if necessary
   go = "!f() { git checkout -b \"$1\" 2> /dev/null || git checkout \"$1\"; }; f"
 
-  # Show verbose output about tags, branches or remotes
   tags = tag -l
   branches = branch -a
   remotes = remote -v
 
-  # List aliases
   aliases = config --get-regexp alias
 
   # Amend the currently staged files to the latest commit
@@ -73,7 +61,6 @@
   # Credit an author on the latest commit
   credit = "!f() { git commit --amend --author \"$1 <$2>\" -C HEAD; }; f"
 
-  # List contributors with number of commits
   contributors = shortlog --summary --numbered
 
 [apply]
@@ -221,8 +208,14 @@
   insteadOf = "gist:"
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# Machine-local overrides — keep this include LAST so it wins
+# Machine-local settings — later includes override earlier ones
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+[include]
+  path = ~/.gitconfig.identity
+
+[include]
+  path = ~/.gitconfig.previous
 
 [include]
   path = ~/.gitconfig.local

@@ -15,14 +15,24 @@ jobs:
 
       - name: Shell scripts
         run: |
-          for f in install.sh os/*/*.sh scripts/lib.sh bin/* settings/claude/statusline.sh; do
+          for f in install.sh os/*/*.sh scripts/*.sh tests/*.sh bin/* settings/claude/statusline.sh; do
             /bin/bash -n "$f"
           done
           command -v shellcheck >/dev/null || brew install shellcheck
-          shellcheck -x install.sh os/*/*.sh scripts/lib.sh bin/* settings/claude/statusline.sh
+          shellcheck -x install.sh os/*/*.sh scripts/*.sh tests/*.sh bin/* settings/claude/statusline.sh
           zsh -n zsh/zshrc
+
+      - name: Profile behavior
+        run: /bin/bash tests/profiles.sh
 
       - name: Config files
         run: |
           git config --file git/gitconfig --list > /dev/null
           brew bundle list --file=Brewfile > /dev/null
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash tests/install-linux.sh
+      - run: bash tests/update-checkout.sh

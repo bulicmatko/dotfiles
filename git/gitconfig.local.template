@@ -1,7 +1,7 @@
 # ~/.gitconfig.local — machine-specific git config, NOT tracked in dotfiles.
 # Everything here overrides the shared ~/.gitconfig.
 #
-# The install script fills in [user] (asked during install) and sets
+# The install script stores prompted identities in ~/.gitconfig.identity and sets
 # credential.helper per OS. Edit or extend freely — for example:
 #
 # [user]

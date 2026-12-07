@@ -31,7 +31,6 @@ export PATH="$DOTFILES/bin:$PATH"
 # on Homebrew-managed completion dirs).
 ZSH_DISABLE_COMPFIX="true"
 
-# Where oh-my-zsh is installed (by scripts/lib.sh:setup_shell).
 export ZSH="$HOME/.oh-my-zsh"
 
 # No oh-my-zsh theme — the prompt is starship (initialized at the end of
@@ -153,7 +152,6 @@ fi
 # bun — PATH for curl-installed bun (Linux); brew handles it on macOS.
 export BUN_INSTALL="$HOME/.bun"
 [[ -d "$BUN_INSTALL/bin" ]] && export PATH="$BUN_INSTALL/bin:$PATH"
-# bun shell completions, if generated.
 [[ -s "$BUN_INSTALL/_bun" ]] && source "$BUN_INSTALL/_bun"
 
 # Vite+ — PATH, the `vp env use` wrapper and completions, written by its installer.
