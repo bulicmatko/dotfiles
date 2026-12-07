@@ -6,6 +6,7 @@
 #   ./install.sh              auto-detect (macOS / Linux / devcontainer)
 #   ./install.sh macos        force a specific installer
 #   ./install.sh linux
+#   ./install.sh vps          headless Debian/Ubuntu
 #   ./install.sh devcontainer
 #
 # GitHub Codespaces and the VSCode Dev Containers extension run this file
@@ -19,7 +20,7 @@ source "$DOTFILES_DIR/scripts/lib.sh"
 if [ "$#" -gt 0 ]; then
   TARGET="$1"
 elif [ -f "$profile_file" ]; then
-  IFS= read -r TARGET < "$profile_file"
+  IFS= read -r TARGET < "$profile_file" || fail "Could not read the profile from $profile_file"
 else
   TARGET="$(detect_target)"
 fi

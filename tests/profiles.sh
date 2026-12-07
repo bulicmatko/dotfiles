@@ -28,11 +28,48 @@ for profile in macos linux vps devcontainer; do
   if [ "$profile" = macos ]; then test -L "$HOME/.warp/themes"; else test ! -e "$HOME/.warp/themes"; fi
 done
 
+# Reinstall after switching checkouts, copying a managed config, or moving the checkout.
+export HOME="$sandbox/linux"
+old="$sandbox/old"
+mkdir -p "$old"
+cp -R "$DOTFILES_DIR/git" "$DOTFILES_DIR/ssh" "$DOTFILES_DIR/zsh" "$old/"
+git config --file "$HOME/.gitconfig.local" user.name 'Local User'
+DOTFILES_DIR="$old" link_core linux
+link_core linux
+test "$(readlink "$HOME/.ssh/config")" = "$DOTFILES_DIR/ssh/config"
+test "$(git config --global --includes user.name)" = 'Local User'
+grep -q preserved.example "$HOME/.ssh/config.local"
+DOTFILES_DIR="$old" link_core linux
+mv "$old" "$sandbox/moved"
+link_core linux
+test ! -L "$HOME/.gitconfig.previous"
+rm "$HOME/.gitconfig"
+cp "$DOTFILES_DIR/git/gitconfig" "$HOME/.gitconfig"
+link_core devcontainer
+test "$(git config --global --includes user.name)" = 'Local User'
+test ! -e "$HOME/.gitconfig.previous"
+
+# A customized regular config that would include itself must stay active.
+rm "$HOME/.gitconfig"
+git config --file "$HOME/.gitconfig" include.path "$HOME/.gitconfig.previous"
+if (link_core devcontainer); then exit 1; fi
+test ! -L "$HOME/.gitconfig"
+test ! -e "$HOME/.gitconfig.previous"
+git config --global --includes --list >/dev/null
+
+# A foreign SSH link with an existing local config needs manual reconciliation.
+rm "$HOME/.ssh/config"
+echo 'Host company' > "$sandbox/company-ssh"
+ln -s "$sandbox/company-ssh" "$HOME/.ssh/config"
+if (link_core linux); then exit 1; fi
+test "$(readlink "$HOME/.ssh/config")" = "$sandbox/company-ssh"
+
 # Exercise the updater without a remote or a package manager.
 export HOME="$sandbox/update"
 mkdir -p "$sandbox/bin"
 cat > "$sandbox/bin/git" <<'GIT'
 #!/bin/sh
+if [ "$1" = config ]; then exec "$real_git" "$@"; fi
 case "$3" in
   rev-parse) echo test-commit ;;
   pull) exit "${pull_status:-0}" ;;
@@ -40,7 +77,8 @@ case "$3" in
 esac
 GIT
 chmod +x "$sandbox/bin/git"
-export PATH="$sandbox/bin:$PATH"
+real_git="$(command -v git)"
+export real_git PATH="$sandbox/bin:$PATH"
 source "$DOTFILES_DIR/scripts/lib.sh"
 save_profile vps core
 if pull_status=1 "$DOTFILES_DIR/bin/dotfiles-update"; then exit 1; fi

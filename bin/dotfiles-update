@@ -22,6 +22,6 @@ if ! last="$(repo rev-parse -q --verify "$LAST_REF")"; then
 fi
 
 info "pulling the dotfiles repo"
-repo pull --ff-only || fail "could not pull — commit or stash local changes and re-run"
+repo pull --ff-only
 
 exec bash "$DOTFILES_DIR/scripts/apply-update.sh" "$last"

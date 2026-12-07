@@ -5,7 +5,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/scripts/lib.sh"
 repo() { git -C "$DOTFILES_DIR" "$@"; }
 last="$1"
 [ -f "$profile_file" ] || fail "Run ./install.sh once to select this machine’s update settings"
-IFS= read -r profile < "$profile_file"
+IFS= read -r profile < "$profile_file" || fail "Could not read the profile from $profile_file"
 case "$profile" in macos|linux|vps|devcontainer) ;; *) fail "Unknown profile in $profile_file" ;; esac
 enabled() { grep -Fxq "$1" "$profile_file"; }
 

@@ -208,7 +208,7 @@
   insteadOf = "gist:"
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# Machine-local overrides — keep this include LAST so it wins
+# Machine-local settings — later includes override earlier ones
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 [include]

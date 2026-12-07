@@ -84,6 +84,25 @@ detect_sudo() {
 # Config links
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
+# A live link can identify its checkout by the managed file header. For a
+# moved checkout, the config and zsh links still name the same old root.
+managed_link() {
+  local link="$1" source="$2" target
+  [ -L "$link" ] || return 1
+  target="$(readlink "$link")"
+  if [ -f "$link" ]; then
+    [ "$link" -ef "$DOTFILES_DIR/$source" ] ||
+      [ "$(head -n 1 "$link")" = "$(head -n 1 "$DOTFILES_DIR/$source")" ]
+  else
+    case "$target" in
+      /*/"$source")
+        local root="${target%/"$source"}"
+        [ "$(readlink "$HOME/.zshrc" || true)" = "$root/zsh/zshrc" ] ;;
+      *) return 1 ;;
+    esac
+  fi
+}
+
 link_core() {
   local ssh_config="$HOME/.ssh/config" ssh_local="$HOME/.ssh/config.local"
   local move_ssh=false
@@ -91,7 +110,7 @@ link_core() {
     mkdir -p "$HOME/.ssh"
     chmod 700 "$HOME/.ssh"
     if { [ -e "$ssh_config" ] || [ -L "$ssh_config" ]; } &&
-       [ "$(readlink "$ssh_config" || true)" != "$DOTFILES_DIR/ssh/config" ]; then
+       ! managed_link "$ssh_config" ssh/config; then
       if [ -e "$ssh_local" ] || [ -L "$ssh_local" ]; then
         fail "Reconcile $ssh_config and $ssh_local before linking SSH. Both files were preserved."
       fi
@@ -222,12 +241,20 @@ set_default_shell_zsh() {
 # Keep the original in the same directory so its relative includes still work.
 preserve_git_config() {
   local current="$HOME/.gitconfig" previous="$HOME/.gitconfig.previous"
-  [ -e "$current" ] || [ -L "$current" ] || return 0
-  [ "$current" -ef "$DOTFILES_DIR/git/gitconfig" ] && return 0
-  if [ -e "$previous" ] || [ -L "$previous" ]; then
-    fail "Reconcile $current and $previous before linking Git. Both files were preserved."
+  local managed="$DOTFILES_DIR/git/gitconfig" moved=false
+  if { [ -e "$current" ] || [ -L "$current" ]; } &&
+     ! managed_link "$current" git/gitconfig && ! cmp -s "$current" "$managed"; then
+    if [ -e "$previous" ] || [ -L "$previous" ]; then
+      fail "Reconcile $current and $previous before linking Git. Both files were preserved."
+    fi
+    mv "$current" "$previous"
+    moved=true
   fi
-  mv "$current" "$previous"
+  # Read the complete include chain before replacing the active config.
+  if ! git config --file "$managed" --includes --list >/dev/null; then
+    if "$moved"; then mv "$previous" "$current"; fi
+    fail "Could not read the proposed Git config; check its include chain."
+  fi
 }
 
 # Store prompted defaults below preserved conditional identities in Git precedence.
