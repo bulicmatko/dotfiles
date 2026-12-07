@@ -118,7 +118,6 @@ cask "wireshark-app"   # Wireshark GUI network packet analyzer
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 cask "the-unarchiver" # extract rar/7z/... archives Finder cannot open
-cask "moom"           # move and zoom windows from the keyboard (starts at login)
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Fonts
