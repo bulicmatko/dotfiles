@@ -1,4 +1,4 @@
--- Moom-style keyboard mode for Hammerspoon
+-- Keyboard mode for window sizes in Hammerspoon
 -- Press Ctrl+Space, then one key. Esc (or Ctrl+Space again) cancels.
 -- Edit the SETTINGS section and save: the config reloads automatically.
 
@@ -11,8 +11,8 @@ local TRIGGER_MODS = { "ctrl" }
 local TRIGGER_KEY  = "space"
 local TIMEOUT      = 5 -- seconds before keyboard mode closes on its own
 
--- Sizes are in points. "Resize" keeps the window's current center point
--- (like Moom's center anchor), then nudges the window back on-screen if needed.
+-- Sizes are in points. "Resize" keeps the window's current center point,
+-- then nudges the window back on-screen if needed.
 local ACTIONS = {
   { key = "c", label = "Center" },
   { key = "e", w = 1400, h = 800  },
@@ -98,7 +98,7 @@ local function textEl(str, font, size, color, x, y, w, h, align)
            frame = { x = x, y = y + (h - th) / 2, w = w, h = th } }
 end
 
--- Mini screen icon showing the target size relative to the screen (like Moom's).
+-- Mini screen icon showing the target size relative to the screen.
 local function iconEls(a, x, y, screenFrame, C)
   local inset = 3
   local innerW, innerH = L.iconW - inset * 2, L.iconH - inset * 2
