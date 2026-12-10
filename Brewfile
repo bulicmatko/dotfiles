@@ -117,6 +117,7 @@ cask "wireshark-app"   # Wireshark GUI network packet analyzer
 # macOS utilities
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
+cask "hammerspoon"    # window sizes from the keyboard — configured in settings/hammerspoon/
 cask "the-unarchiver" # extract rar/7z/... archives Finder cannot open
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

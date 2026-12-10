@@ -15,14 +15,14 @@ cd ~/Projects/dotfiles
 
 | Machine | Command | What setup offers |
 | --- | --- | --- |
-| Mac | `./install.sh macos` | zsh, Starship, Git and SSH configuration, shell tools, Homebrew packages and apps, editor and Warp settings, SSH key with Apple Keychain, macOS preferences and wallpaper. See the [Brewfile](Brewfile) and [system preferences](os/macos/defaults.sh). |
+| Mac | `./install.sh macos` | zsh, Starship, Git and SSH configuration, shell tools, Homebrew packages and apps, editor, Warp and Hammerspoon settings, SSH key with Apple Keychain, macOS preferences and wallpaper. See the [Brewfile](Brewfile) and [system preferences](os/macos/defaults.sh). |
 | Debian/Ubuntu workbox | `./install.sh linux` | zsh, Git, curl, keychain and fzf through apt, shell tools, Git and SSH configuration, an SSH key, zsh as the login shell, and optional application settings. |
 | Headless Debian/Ubuntu VPS | `./install.sh vps` | The workbox terminal setup, including keychain, fzf, Git, SSH and a zsh login shell. Desktop settings and editor extensions are skipped. |
 | Devcontainer or Codespace | `./install.sh devcontainer` | zsh, Oh My Zsh, Starship and Git configuration. The installer adds missing zsh, Git and curl through apt. The project image supplies the language tools. |
 
 On first setup, `./install.sh` detects macOS, Linux or a container. Choose `vps` explicitly for a headless server. VS Code can run setup automatically when it opens a [devcontainer](#devcontainers).
 
-On a Mac or Linux host, **Link terminal configuration** links your zsh, Starship, Git and SSH files. **Install shell tools** installs Oh My Zsh, Starship and nvm. **Link application settings** links Zed, VS Code, Claude Code and GitHub CLI settings, adds Warp settings on macOS, and installs extensions when the `code` command is available.
+On a Mac or Linux host, **Link terminal configuration** links your zsh, Starship, Git and SSH files. **Install shell tools** installs Oh My Zsh, Starship and nvm. **Link application settings** links Zed, VS Code, Claude Code and GitHub CLI settings, adds Warp and Hammerspoon settings on macOS, and installs extensions when the `code` command is available.
 
 **Without a terminal, setup accepts the defaults**, including macOS preferences on a fresh install. Creating an SSH key requires a terminal. Existing regular configs are backed up beside their destinations. Git settings and SSH hosts remain active through `~/.gitconfig.previous` and `~/.ssh/config.local`. If the corresponding migration destination already exists alongside an unmanaged config, setup asks you to reconcile the files.
 
@@ -44,6 +44,15 @@ and usage near their limits.
 <p align="center">
   <img src="assets/readme/statusline.svg" alt="Claude Code status line under the input box: model, effort, cost, context, 5-hour and weekly usage, then folder and branch" width="100%">
 </p>
+
+## Window sizes
+
+[init.lua](settings/hammerspoon/init.lua) gives Hammerspoon a keyboard mode
+for window sizes. Press Ctrl+Space, then one key: C centers the focused
+window, and the other keys resize it to a fixed size around its center. A cheat
+sheet shows the keys while the mode is open, and Esc closes it. Edit the sizes
+in the file's SETTINGS section; Hammerspoon reloads on save. Moving windows
+needs Accessibility access for Hammerspoon under Privacy & Security.
 
 ## Theme
 
