@@ -288,7 +288,7 @@ while IFS='|' read -r login_name login_path; do
   fi
 done <<EOF
 Docker|/Applications/Docker.app
-Moom|/Applications/Moom.app
+Hammerspoon|/Applications/Hammerspoon.app
 EOF
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

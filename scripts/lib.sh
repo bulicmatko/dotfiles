@@ -149,6 +149,7 @@ link_apps() {
 
   link_file "settings/warp/settings.toml" "$HOME/.warp/settings.toml"
   link_file "settings/warp/themes" "$HOME/.warp/themes"
+  link_file "settings/hammerspoon/init.lua" "$HOME/.hammerspoon/init.lua"
 }
 
 # link_file <repo-path> <target> — symlink, replacing an old link and moving a
