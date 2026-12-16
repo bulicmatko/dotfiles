@@ -1,5 +1,6 @@
 -- Keyboard mode for window sizes in Hammerspoon
--- Press Ctrl+Space, then one key. Esc (or Ctrl+Space again) cancels.
+-- Press Ctrl+Space, then one key, or Cmd with an arrow for a screen half.
+-- Esc (or Ctrl+Space again) cancels.
 -- Edit the SETTINGS section and save: the config reloads automatically.
 
 require("hs.ipc") -- lets the `hs` command-line tool talk to Hammerspoon
@@ -12,7 +13,8 @@ local TRIGGER_KEY  = "space"
 local TIMEOUT      = 5 -- seconds before keyboard mode closes on its own
 
 -- Sizes are in points. "Resize" keeps the window's current center point,
--- then nudges the window back on-screen if needed.
+-- then nudges the window back on-screen if needed. "unit" is a share of the
+-- screen: x, y, width, height from 0 to 1.
 local ACTIONS = {
   { key = "c", label = "Center" },
   { key = "e", w = 1400, h = 800  },
@@ -22,6 +24,10 @@ local ACTIONS = {
   { key = "g", w = 1200, h = 1400 },
   { key = "h", w = 600,  h = 1400 },
   { key = "d", w = 1679, h = 1860 },
+  { mods = { "cmd" }, key = "left",  cap = "⌘←", label = "Left half",   unit = hs.geometry.rect(0,   0,   0.5, 1)   },
+  { mods = { "cmd" }, key = "right", cap = "⌘→", label = "Right half",  unit = hs.geometry.rect(0.5, 0,   0.5, 1)   },
+  { mods = { "cmd" }, key = "up",    cap = "⌘↑", label = "Top half",    unit = hs.geometry.rect(0,   0,   1,   0.5) },
+  { mods = { "cmd" }, key = "down",  cap = "⌘↓", label = "Bottom half", unit = hs.geometry.rect(0,   0.5, 1,   0.5) },
 }
 
 -- Cheat sheet colors (follows macOS light/dark mode)
@@ -102,8 +108,11 @@ end
 local function iconEls(a, x, y, screenFrame, C)
   local inset = 3
   local innerW, innerH = L.iconW - inset * 2, L.iconH - inset * 2
-  local fw, fh, fy
-  if a.w then
+  local fw, fh, fx, fy
+  if a.unit then
+    fw, fh = innerW * a.unit.w, innerH * a.unit.h
+    fx, fy = x + inset + innerW * a.unit.x, y + inset + innerH * a.unit.y
+  elseif a.w then
     fw = math.max(3, innerW * math.min(1, a.w / screenFrame.w))
     fh = math.max(3, innerH * math.min(1, a.h / screenFrame.h))
     fy = y + inset + (innerH - fh) / 2
@@ -111,13 +120,14 @@ local function iconEls(a, x, y, screenFrame, C)
     fw, fh = innerW * 0.45, innerH * 0.45
     fy = y + inset + (innerH - fh) / 4
   end
+  fx = fx or x + inset + (innerW - fw) / 2
   return {
     { type = "rectangle", action = "stroke", strokeColor = C.muted, strokeWidth = 1.25,
       roundedRectRadii = { xRadius = 4, yRadius = 4 },
       frame = { x = x, y = y, w = L.iconW, h = L.iconH } },
     { type = "rectangle", action = "fill", fillColor = C.accent,
       roundedRectRadii = { xRadius = 2, yRadius = 2 },
-      frame = { x = x + inset + (innerW - fw) / 2, y = fy, w = fw, h = fh } },
+      frame = { x = fx, y = fy, w = fw, h = fh } },
   }
 end
 
@@ -157,11 +167,12 @@ local function buildHud(screen, themeName)
           frame = { x = tx, y = ty, w = L.tile, h = L.tile } })
 
     local kx, ky = tx + 8, ty + 8
+    local kw = a.cap and 36 or L.key
     add({ type = "rectangle", action = "strokeAndFill", fillColor = C.keyFill,
           strokeColor = C.keyLine, strokeWidth = 1,
           roundedRectRadii = { xRadius = 5, yRadius = 5 },
-          frame = { x = kx, y = ky, w = L.key, h = L.key } })
-    add(textEl(a.key:upper(), FONT_BOLD, 12, C.keyText, kx, ky, L.key, L.key, "center"))
+          frame = { x = kx, y = ky, w = kw, h = L.key } })
+    add(textEl(a.cap or a.key:upper(), FONT_BOLD, 12, C.keyText, kx, ky, kw, L.key, "center"))
 
     for _, e in ipairs(iconEls(a, tx + (L.tile - L.iconW) / 2, ty + 36, sf, C)) do add(e) end
 
@@ -203,8 +214,9 @@ function mode:exited()
 end
 
 for _, a in ipairs(ACTIONS) do
-  local fn = a.w and resizeFromCenter(a.w, a.h) or macCenter
-  mode:bind({}, a.key, function()
+  local fn = a.unit and function(win) win:moveToUnit(a.unit) end
+    or a.w and resizeFromCenter(a.w, a.h) or macCenter
+  mode:bind(a.mods or {}, a.key, function()
     local win = hs.window.focusedWindow()
     mode:exit()
     if win then fn(win) end

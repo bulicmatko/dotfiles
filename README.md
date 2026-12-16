@@ -49,7 +49,8 @@ and usage near their limits.
 
 [init.lua](settings/hammerspoon/init.lua) gives Hammerspoon a keyboard mode
 for window sizes. Press Ctrl+Space, then one key: C centers the focused
-window, and the other keys resize it to a fixed size around its center. A cheat
+window, the other letters resize it to a fixed size around its center, and Cmd
+with an arrow fills the left, right, top or bottom half of the screen. A cheat
 sheet shows the keys while the mode is open, and Esc closes it. Edit the sizes
 in the file's SETTINGS section; Hammerspoon reloads on save. Moving windows
 needs Accessibility access for Hammerspoon under Privacy & Security.
