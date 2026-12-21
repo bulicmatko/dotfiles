@@ -51,7 +51,7 @@ and usage near their limits.
 for window sizes. Press Ctrl+Space, then one key: C centers the focused
 window, the other letters resize it to a fixed size around its center, Space
 fills the screen, and Cmd with an arrow fills the left, right, top or bottom
-half. A cheat
+half. The mode stays open after a half, so you can press another key. A cheat
 sheet shows the keys while the mode is open, and Esc closes it. Edit the sizes
 in the file's SETTINGS section; Hammerspoon reloads on save. Moving windows
 needs Accessibility access for Hammerspoon under Privacy & Security.

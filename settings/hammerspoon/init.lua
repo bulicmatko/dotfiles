@@ -1,6 +1,6 @@
 -- Keyboard mode for window sizes in Hammerspoon
 -- Press Ctrl+Space, then one key: Space fills the screen, Cmd with an arrow
--- fills a half.
+-- fills a half and keeps the mode open for the next key.
 -- Esc (or Ctrl+Space again) cancels.
 -- Edit the SETTINGS section and save: the config reloads automatically.
 
@@ -220,7 +220,8 @@ for _, a in ipairs(ACTIONS) do
     or a.w and resizeFromCenter(a.w, a.h) or macCenter
   mode:bind(a.mods or {}, a.key, function()
     local win = hs.window.focusedWindow()
-    mode:exit()
+    -- Cmd keys keep the mode open and restart its timeout.
+    if a.mods then timer:setNextTrigger(TIMEOUT) else mode:exit() end
     if win then fn(win) end
   end)
 end
