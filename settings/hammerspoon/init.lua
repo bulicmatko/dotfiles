@@ -1,5 +1,6 @@
 -- Keyboard mode for window sizes in Hammerspoon
--- Press Ctrl+Space, then one key, or Cmd with an arrow for a screen half.
+-- Press Ctrl+Space, then one key: Space fills the screen, Cmd with an arrow
+-- fills a half and keeps the mode open for the next key.
 -- Esc (or Ctrl+Space again) cancels.
 -- Edit the SETTINGS section and save: the config reloads automatically.
 
@@ -28,6 +29,7 @@ local ACTIONS = {
   { mods = { "cmd" }, key = "right", cap = "⌘→", label = "Right half",  unit = hs.geometry.rect(0.5, 0,   0.5, 1)   },
   { mods = { "cmd" }, key = "up",    cap = "⌘↑", label = "Top half",    unit = hs.geometry.rect(0,   0,   1,   0.5) },
   { mods = { "cmd" }, key = "down",  cap = "⌘↓", label = "Bottom half", unit = hs.geometry.rect(0,   0.5, 1,   0.5) },
+  { key = "space", cap = "␣", label = "Full screen", unit = hs.geometry.rect(0, 0, 1, 1) },
 }
 
 -- Cheat sheet colors (follows macOS light/dark mode)
@@ -218,7 +220,8 @@ for _, a in ipairs(ACTIONS) do
     or a.w and resizeFromCenter(a.w, a.h) or macCenter
   mode:bind(a.mods or {}, a.key, function()
     local win = hs.window.focusedWindow()
-    mode:exit()
+    -- Cmd keys keep the mode open and restart its timeout.
+    if a.mods then timer:setNextTrigger(TIMEOUT) else mode:exit() end
     if win then fn(win) end
   end)
 end
