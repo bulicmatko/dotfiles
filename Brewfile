@@ -45,7 +45,6 @@ brew "glab"      # GitLab CLI — same idea for GitLab
 
 tap "oven-sh/bun"      # the only source of the bun formula
 brew "oven-sh/bun/bun" # Bun — fast JS runtime, bundler, package manager
-brew "vite-plus"       # Vite+ (vp) — unified web toolchain: dev, build, test, lint
 brew "go"              # Go compiler and toolchain
 
 # Node is absent on purpose: its versions are managed by nvm, which the install
@@ -61,11 +60,8 @@ brew "go"              # Go compiler and toolchain
 cask "docker-desktop" # Docker engine + GUI for macOS (ships the docker CLI)
 cask "lens"           # Kubernetes IDE — browse clusters visually
 
-# Terraform ships from HashiCorp's tap rather than homebrew-core, which
-# carries no terraform formula. OpenTofu (brew "opentofu") is the drop-in
-# fork if a machine would rather stay on an open-source license.
-tap "hashicorp/tap"   # HashiCorp's own tap — the only source of terraform
-brew "hashicorp/tap/terraform" # infrastructure as code
+# Terraform is absent on purpose: each machine installs the exact version its
+# projects pin, which a shared Brewfile entry would fight over.
 
 brew "ansible" # configuration management — playbooks run over SSH
 brew "hcloud"  # Hetzner Cloud CLI — servers, volumes, firewalls
