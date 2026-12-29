@@ -1,6 +1,8 @@
 // Zed settings — symlinked to ~/.config/zed/settings.json by ./install.sh.
 // Every option carries a short comment. Docs: https://zed.dev/docs/configuring-zed
 {
+  // Diffs show the old and new version side by side.
+  "diff_view_style": "split",
   // Fonts tried when the main font misses a glyph.
   "buffer_font_fallbacks": ["FiraCode Nerd Font", "Monaco"],
   // Highlight .dockerignore like a shell script (comments, globs).
