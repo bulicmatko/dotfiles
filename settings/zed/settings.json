@@ -11,6 +11,8 @@
   "format_on_save": "on",
   // Two-space indentation.
   "tab_size": 2,
+  // Never index agent worktrees (each a full checkout with node_modules); "..." keeps Zed's defaults.
+  "file_scan_exclusions": ["**/.claude/worktrees", "..."],
   // Font size of the markdown preview pane.
   "markdown_preview": {
     "font_size": 13.0,
